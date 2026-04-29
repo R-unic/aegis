@@ -4,12 +4,11 @@ import type { SerializerMetadata } from "@rbxts/serio";
 import Cryptography from "@rbxts/cryptography";
 import Signal from "@rbxts/lemon-signal";
 
-import { concatenateBuffers } from "./utility";
+import { concatenateBuffers, decryptPacket, validateNonce } from "./utility";
 import { createSessionKey } from "./crypto";
 import { BaseAegis } from "./base-aegis";
 import type { EncryptedMessage, HandshakeCallback, RemoteCallback } from "./structs";
 
-const { AEAD } = Cryptography.Encryption;
 const { SHA2 } = Cryptography.Hashing;
 const { EdDSA } = Cryptography.Verification;
 const MlKEM = Cryptography.Verification.MlKEM.MLKEM_512;
@@ -75,24 +74,12 @@ export class AegisClient<MessageData extends {}> extends BaseAegis<MessageData> 
       }
 
       const { ciphertext, tag, nonce } = encrypted as EncryptedMessage;
-      const nonceCount = buffer.readu32(nonce, 0);
-      const packet = AEAD.Decrypt(ciphertext, this.sessionKey, nonce, tag);
-      const gotMessage = buffer.readu8(packet, 0);
+      const [gotMessage, buf] = decryptPacket(this.sessionKey, { ciphertext, tag, nonce });
       if (gotMessage !== message) return;
-
-      if (nonceCount !== this.expectedNonce) {
-        return warn(`Aegis: Player replayed a packet!`);
-      }
-
+      if (!validateNonce(nonce, this.expectedNonce)) return;
       this.expectedNonce++;
-      const dataLength = buffer.len(packet) - 1;
-      const plaintext = buffer.create(dataLength);
-      buffer.copy(plaintext, 0, packet, 1, dataLength);
 
-      const plainData = serializer.deserialize({
-        buf: plaintext,
-        blobs: blobs as defined[]
-      });
+      const plainData = serializer.deserialize({ buf, blobs: blobs as defined[] });
       callback(plainData);
     });
 

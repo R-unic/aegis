@@ -1,4 +1,4 @@
-import type { SerializedData, Serializer, SerializerMetadata } from "@rbxts/serio";
+import type { Serializer, SerializerMetadata } from "@rbxts/serio";
 import type { Modding } from "@flamework/core";
 import Cryptography from "@rbxts/cryptography";
 import createSerializer from "@rbxts/serio";
