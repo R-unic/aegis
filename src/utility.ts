@@ -34,7 +34,7 @@ export function decryptPacket(sessionKey: buffer, { ciphertext, tag, nonce }: En
 export function validateNonce(nonce: buffer, expected: number): boolean {
   const nonceCount = buffer.readu32(nonce, 0);
   if (nonceCount !== expected) {
-    warn(`Aegis: Packet replay detected!`)
+    warn(`Aegis: Packet replay detected!`);
     return false;
   }
   return true;

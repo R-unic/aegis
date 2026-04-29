@@ -9,7 +9,11 @@ local signal = require("./mock-signal")
 
 local testPlacePath = process.args[1]
 local game = roblox.deserializePlace(fs.readFile(testPlacePath))
+
 local threads: { thread } = {}
+roblox.implementMethod("DataModel", "JobId", function()
+	return "0000" -- why u no work bich
+end)
 
 -- rUnit uses lemon signal
 roblox.implementProperty("BindableEvent", "Event", function(get)
@@ -63,10 +67,6 @@ end)
 
 roblox.implementMethod("RunService", "IsRunning", function()
 	return false
-end)
-
-roblox.implementMethod("DataModel", "IsLoaded", function()
-	return true
 end)
 
 roblox.implementProperty("Players", "LocalPlayer", function()
@@ -154,7 +154,7 @@ function requireFrom(script: Instance, path: string, robloxRequire)
 	if not robloxRequire then
 		robloxRequire = createRobloxRequire(script)
 	end
-	path = string.gsub(path, "@self", "./src/")
+	path = string.gsub(path, "@self", "./" .. script.Name)
 
 	-- relative paths
 	if string.sub(path, 1, 1) == "." then

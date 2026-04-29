@@ -1,5 +1,5 @@
 import { Assert, Fact } from "@rbxts/runit";
-import { concatenateBuffers } from "../src/utility";
+import { concatenateBuffers } from "@rbxts/aegis/utility";
 
 class UtilityTest {
   @Fact
