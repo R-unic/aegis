@@ -1,6 +1,6 @@
 {
   "name": "@rbxts/aegis",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Encrypted and authenticated networking library",
   "author": "runicly",
   "main": "out/init.lua",
