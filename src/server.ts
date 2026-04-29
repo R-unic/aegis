@@ -62,16 +62,16 @@ export class AegisServer<MessageData extends {}> extends BaseAegis<MessageData> 
     meta?: Modding.Many<SerializerMetadata<MessageData[K]>>
   ): void {
     const players = typeOf(player) === "Instance" ? [player as Player] : player as Player[];
+    const serializer = this.getSerializer<K>(message, meta);
+    if (!serializer) return;
+
+    const serializedData = serializer.serialize(data);
     for (const player of players) {
       const sessionKey = this.sessions.get(player);
       if (sessionKey === undefined) {
         return warn("Aegis: Cannot send message to client before handshake is complete!");
       }
 
-      const serializer = this.getSerializer<K>(message, meta);
-      if (!serializer) return;
-
-      const serializedData = serializer.serialize(data);
       if (!serializedData.buf) {
         if (serializedData.blobs === undefined) return;
         return this.fireRemote(player, unreliable, undefined, serializedData.blobs);
@@ -81,6 +81,7 @@ export class AegisServer<MessageData extends {}> extends BaseAegis<MessageData> 
       this.fireRemote(player, unreliable, encryptedMessage, serializedData.blobs);
     }
   }
+
   /** @metadata macro */
   public dispatchAll<K extends keyof MessageData>(
     message: K & number,

@@ -64,6 +64,11 @@ export class AegisClient<MessageData extends {}> extends BaseAegis<MessageData> 
     callback: (data: MessageData[K]) => void,
     meta?: Modding.Many<SerializerMetadata<MessageData[K]>>
   ): () => void {
+    const serializer = this.getSerializer<K>(message, meta);
+    if (!serializer) {
+      return () => { };
+    }
+
     const conn = this.remote.OnClientEvent.Connect((encrypted, blobs) => {
       if (!this.handshakeComplete) {
         return warn(`Aegis: Failed to receive message, client has not completed handshake!`);
@@ -83,9 +88,6 @@ export class AegisClient<MessageData extends {}> extends BaseAegis<MessageData> 
       const dataLength = buffer.len(packet) - 1;
       const plaintext = buffer.create(dataLength);
       buffer.copy(plaintext, 0, packet, 1, dataLength);
-
-      const serializer = this.getSerializer<K>(message, meta);
-      if (!serializer) return;
 
       const plainData = serializer.deserialize({
         buf: plaintext,
